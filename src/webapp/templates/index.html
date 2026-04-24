@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreachIntel — Threat Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+</head>
+<body>
+
+<!-- ── Scan line overlay ─────────────────────────────────────────────── -->
+<div class="scanlines" aria-hidden="true"></div>
+
+<!-- ── Sidebar ───────────────────────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">⬡</span>
+    <div>
+      <div class="brand-name">BREACH<span class="accent">INTEL</span></div>
+      <div class="brand-sub">THREAT INTELLIGENCE</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">NAVIGATION</div>
+  <a href="/" class="nav-link active">
+    <span class="nav-icon">◈</span> Dashboard
+  </a>
+  <a href="/?label=real_breach" class="nav-link">
+    <span class="nav-icon crit">◈</span> Confirmed Breaches
+  </a>
+  <a href="/?label=suspicious" class="nav-link">
+    <span class="nav-icon warn">◈</span> Suspicious Activity
+  </a>
+  <a href="/api/v1/stats" class="nav-link" target="_blank">
+    <span class="nav-icon">◈</span> API Stats
+  </a>
+
+  <div class="sidebar-section">FILTERS</div>
+  <a href="/?risk=critical" class="nav-link"><span class="dot crit"></span>CRITICAL</a>
+  <a href="/?risk=high" class="nav-link"><span class="dot high"></span>HIGH</a>
+  <a href="/?risk=medium" class="nav-link"><span class="dot med"></span>MEDIUM</a>
+  <a href="/?risk=low" class="nav-link"><span class="dot low"></span>LOW</a>
+
+  <div class="sidebar-footer">
+    <div class="status-dot"></div>
+    <span>MONITORING ACTIVE</span>
+  </div>
+</nav>
+
+<!-- ── Main content ───────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">THREAT INTELLIGENCE FEED</h1>
+      <div class="breadcrumb">
+        {% if label_filter %}<span class="chip">LABEL: {{ label_filter | upper }}</span>{% endif %}
+        {% if risk_filter %}<span class="chip">RISK: {{ risk_filter | upper }}</span>{% endif %}
+        {% if search_query %}<span class="chip">SEARCH: {{ search_query }}</span>{% endif %}
+        <span class="count-badge">{{ total }} RECORDS</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <form class="search-form" method="get" action="/">
+        {% if label_filter %}<input type="hidden" name="label" value="{{ label_filter }}" />{% endif %}
+        {% if risk_filter %}<input type="hidden" name="risk" value="{{ risk_filter }}" />{% endif %}
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input
+            class="search-input"
+            type="text"
+            name="q"
+            placeholder="SEARCH THREATS..."
+            value="{{ search_query }}"
+            autocomplete="off"
+          />
+        </div>
+      </form>
+      <button class="run-btn" onclick="triggerRun()">▶ RUN SCAN</button>
+    </div>
+  </header>
+
+  <!-- ── Stats cards ─────────────────────────────────────────────────── -->
+  <section class="stats-grid">
+    <div class="stat-card stat-total">
+      <div class="stat-label">TOTAL INDEXED</div>
+      <div class="stat-value">{{ stats.total }}</div>
+      <div class="stat-bar" style="--fill: 100%"></div>
+    </div>
+    <div class="stat-card stat-breach">
+      <div class="stat-label">CONFIRMED BREACHES</div>
+      <div class="stat-value crit">{{ stats.breaches }}</div>
+      <div class="stat-bar crit-bar" style="--fill: {{ (stats.breaches / [stats.total, 1] | max * 100) | round }}%"></div>
+    </div>
+    <div class="stat-card stat-suspicious">
+      <div class="stat-label">SUSPICIOUS ACTIVITY</div>
+      <div class="stat-value warn">{{ stats.suspicious }}</div>
+      <div class="stat-bar warn-bar" style="--fill: {{ (stats.suspicious / [stats.total, 1] | max * 100) | round }}%"></div>
+    </div>
+    <div class="stat-card stat-critical">
+      <div class="stat-label">CRITICAL RISK</div>
+      <div class="stat-value crit">{{ stats.critical }}</div>
+      <div class="stat-bar crit-bar" style="--fill: {{ (stats.critical / [stats.total, 1] | max * 100) | round }}%"></div>
+    </div>
+    <div class="stat-card stat-alerts">
+      <div class="stat-label">ALERTS SENT</div>
+      <div class="stat-value accent">{{ stats.alerts_sent }}</div>
+      <div class="stat-bar accent-bar" style="--fill: {{ (stats.alerts_sent / [stats.total, 1] | max * 100) | round }}%"></div>
+    </div>
+  </section>
+
+  <!-- ── Filter bar ───────────────────────────────────────────────────── -->
+  <div class="filter-bar">
+    <span class="filter-label">FILTER:</span>
+    <a href="/" class="filter-btn {% if not label_filter and not risk_filter %}active{% endif %}">ALL</a>
+    <a href="/?label=real_breach" class="filter-btn crit {% if label_filter == 'real_breach' %}active{% endif %}">BREACH</a>
+    <a href="/?label=suspicious" class="filter-btn warn {% if label_filter == 'suspicious' %}active{% endif %}">SUSPICIOUS</a>
+    <a href="/?label=irrelevant" class="filter-btn {% if label_filter == 'irrelevant' %}active{% endif %}">IRRELEVANT</a>
+    <span class="filter-sep">|</span>
+    <a href="/?risk=critical" class="filter-btn crit {% if risk_filter == 'critical' %}active{% endif %}">⬤ CRITICAL</a>
+    <a href="/?risk=high" class="filter-btn high {% if risk_filter == 'high' %}active{% endif %}">⬤ HIGH</a>
+    <a href="/?risk=medium" class="filter-btn med {% if risk_filter == 'medium' %}active{% endif %}">⬤ MEDIUM</a>
+  </div>
+
+  <!-- ── Article table ────────────────────────────────────────────────── -->
+  <section class="table-section">
+    <div class="table-header">
+      <span>THREAT INTELLIGENCE RECORDS</span>
+      <span class="table-meta">Sorted by collection time · {{ articles | length }} shown</span>
+    </div>
+
+    {% if articles %}
+    <div class="article-list">
+      {% for article in articles %}
+      <div class="article-row {% if article.label == 'real_breach' %}row-breach{% elif article.label == 'suspicious' %}row-suspicious{% endif %}" data-id="{{ article.id }}">
+
+        <!-- Risk indicator bar -->
+        <div class="risk-bar-side" style="--risk: {{ (article.risk_score or 0) * 100 }}%">
+          <div class="risk-fill {% if (article.risk_score or 0) >= 0.8 %}fill-crit{% elif (article.risk_score or 0) >= 0.6 %}fill-high{% elif (article.risk_score or 0) >= 0.35 %}fill-med{% else %}fill-low{% endif %}"></div>
+        </div>
+
+        <div class="article-content">
+          <div class="article-meta-row">
+            <!-- Label badge -->
+            {% if article.label == 'real_breach' %}
+              <span class="label-badge badge-breach">◈ BREACH</span>
+            {% elif article.label == 'suspicious' %}
+              <span class="label-badge badge-suspicious">◈ SUSPICIOUS</span>
+            {% else %}
+              <span class="label-badge badge-irrelevant">◈ IRRELEVANT</span>
+            {% endif %}
+
+            <!-- Risk score -->
+            <span class="risk-score {% if (article.risk_score or 0) >= 0.8 %}score-crit{% elif (article.risk_score or 0) >= 0.6 %}score-high{% elif (article.risk_score or 0) >= 0.35 %}score-med{% else %}score-low{% endif %}">
+              RISK {{ "%.0f"|format((article.risk_score or 0) * 100) }}%
+            </span>
+
+            <span class="source-tag">{{ article.source_name }}</span>
+
+            {% if article.contains_email_pattern %}
+              <span class="pattern-tag">✉ EMAIL</span>
+            {% endif %}
+            {% if article.contains_db_pattern %}
+              <span class="pattern-tag">⊞ DATABASE</span>
+            {% endif %}
+            {% if article.alert_sent %}
+              <span class="alert-tag">⚡ ALERTED</span>
+            {% endif %}
+          </div>
+
+          <a href="/article/{{ article.id }}" class="article-title">
+            {{ article.title }}
+          </a>
+
+          <div class="article-excerpt">
+            {{ (article.clean_text or "")[:180] }}{% if (article.clean_text or "") | length > 180 %}…{% endif %}
+          </div>
+
+          <div class="article-footer">
+            <span class="meta-item">
+              AI: <strong>{{ "%.0f"|format((article.ai_confidence or 0) * 100) }}%</strong>
+            </span>
+            <span class="meta-item">
+              KW: <strong>{{ "%.0f"|format((article.keyword_score or 0) * 100) }}%</strong>
+            </span>
+            <span class="meta-item">
+              {% if article.published_at %}{{ article.published_at.strftime('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}
+            </span>
+            <a href="{{ article.url }}" class="ext-link" target="_blank" rel="noopener">
+              OPEN SOURCE ↗
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+      {% if page > 1 %}
+        <a href="?page={{ page - 1 }}&label={{ label_filter }}&risk={{ risk_filter }}&q={{ search_query }}" class="page-btn">← PREV</a>
+      {% endif %}
+
+      {% for p in range([1, page - 2] | max, [total_pages + 1, page + 3] | min) %}
+        <a href="?page={{ p }}&label={{ label_filter }}&risk={{ risk_filter }}&q={{ search_query }}"
+           class="page-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+      {% endfor %}
+
+      {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}&label={{ label_filter }}&risk={{ risk_filter }}&q={{ search_query }}" class="page-btn">NEXT →</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">◫</div>
+      <div class="empty-title">NO RECORDS FOUND</div>
+      <div class="empty-sub">
+        {% if search_query or label_filter or risk_filter %}
+          Adjust your filters or search query.
+        {% else %}
+          Run the collector to start ingesting threat intelligence.
+        {% endif %}
+      </div>
+      <button class="run-btn" onclick="triggerRun()" style="margin-top:1.5rem">▶ RUN SCAN NOW</button>
+    </div>
+    {% endif %}
+  </section>
+
+</main>
+
+<!-- ── Toast notification ──────────────────────────────────────────────── -->
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

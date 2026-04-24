@@ -1,0 +1,202 @@
+[
+  {
+    "text": "Massive data breach exposes 500 million LinkedIn user records including emails and passwords. Hacker forum posts database dump for sale.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Healthcare provider suffered ransomware attack. Patient records of 2.7 million individuals compromised including SSNs and medical histories.",
+    "label": "real_breach"
+  },
+  {
+    "text": "T-Mobile confirms data breach affecting 37 million accounts. Customer names, phone numbers, billing addresses exposed.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Exposed Elasticsearch database found containing 200 million US voter records with full names, addresses, and party affiliations.",
+    "label": "real_breach"
+  },
+  {
+    "text": "LastPass confirms hackers stole encrypted password vaults and customer data in August breach. Master passwords potentially at risk.",
+    "label": "real_breach"
+  },
+  {
+    "text": "LockBit ransomware gang claims attack on Boeing, threatens to publish 200GB of stolen data unless ransom is paid.",
+    "label": "real_breach"
+  },
+  {
+    "text": "GitHub repository accidentally leaked AWS access keys for 40,000 corporate accounts. Keys were live for 72 hours before discovery.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Florida-based debt collection agency exposes 22 million records online. Database was left unsecured for three months.",
+    "label": "real_breach"
+  },
+  {
+    "text": "APT29 nation-state actors exfiltrated emails from US government officials using SolarWinds supply chain attack vector.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Toyota data breach exposes vehicle location data of 2 million customers over 10-year period due to cloud misconfiguration.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Okta breach confirmed: threat actors accessed customer support system and viewed files uploaded by 134 Okta customers.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Casino operator MGM Resorts hit by cyberattack causing system outages at Las Vegas properties. Credit card and SSN data potentially stolen.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Chinese hackers breach Microsoft email accounts of US government officials. Exchange Online vulnerabilities exploited for months.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Suspicious activity detected on our network infrastructure. Investigation ongoing. No confirmation of data loss yet.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Anonymous hacker group claims to have breached government agency servers. No data released yet. Officials deny any intrusion.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Unverified reports circulating on dark web forums claiming major bank database leaked. Bank has not responded to inquiry.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Security researcher discovers open S3 bucket containing what appears to be customer data. Company investigation underway.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Multiple users reporting unauthorized login attempts to their accounts. Company says no breach confirmed but monitoring closely.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Dark web listing claims to sell database of 10 million insurance records. Authenticity not verified. Could be recycled old data.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Telecom company detects anomalous traffic patterns suggesting possible data exfiltration. CSIRT team activated.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Alleged hack of cryptocurrency exchange posted on hacker forum. Exchange denies breach. Sample data shared but unconfirmed.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Security firm warns of new phishing campaign targeting banking customers. Credentials being harvested at scale.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Reports of credential stuffing attacks against streaming service. Unknown number of accounts may be compromised.",
+    "label": "suspicious"
+  },
+  {
+    "text": "New vulnerability discovered in popular VPN software. Proof-of-concept exploit published. Patch not yet available.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Microsoft releases monthly Patch Tuesday security updates fixing 78 vulnerabilities including 3 zero-days.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "5 best practices to protect your organization from ransomware attacks in 2024.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "CrowdStrike announces acquisition of Bionic.ai to strengthen cloud security portfolio for $350 million.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "How to implement zero trust architecture in your enterprise network step by step guide.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Security company wins award for best endpoint detection product at RSA Conference 2024.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Google releases new version of Chrome browser with improved phishing protection and security features.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Cybersecurity training webinar: How to recognize and avoid social engineering attacks. Register now.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "NIST publishes updated cybersecurity framework 2.0 with new guidelines for critical infrastructure protection.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Palo Alto Networks reports strong Q4 earnings driven by cloud security product growth.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Top 10 open source security tools every developer should know about in 2024.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Annual cybersecurity conference returns to San Francisco with 30000 attendees expected this year.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "US government hiring 1000 cybersecurity professionals to strengthen federal agency defenses.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Apache releases critical security patch for widely-used logging library. Admins urged to update immediately.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Meta launches bug bounty program expansion offering up to 300000 for critical vulnerabilities in its platforms.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Healthcare sector sees 50 percent increase in cyberattacks. Experts recommend improved security investment.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Insurance company notifies customers of possible unauthorized access to policy management portal.",
+    "label": "suspicious"
+  },
+  {
+    "text": "University reports data incident affecting student records. Full scope under investigation by forensics team.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Discord notifies users of data breach exposing usernames, emails, and hashed passwords of 760000 accounts.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Genetic testing company 23andMe confirms breach through credential stuffing. 6.9 million user profiles scraped.",
+    "label": "real_breach"
+  },
+  {
+    "text": "How to set up two-factor authentication on all your important accounts to stay secure.",
+    "label": "irrelevant"
+  },
+  {
+    "text": "Cybersecurity researchers identify new malware strain targeting industrial control systems in energy sector.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Financial services firm detects unauthorized access to trading systems. SEC notified. Investigation ongoing.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Hacker claims to have stolen source code of major software company and offers it for sale on dark web forums.",
+    "label": "suspicious"
+  },
+  {
+    "text": "Major airline discloses breach affecting 9 million passengers. Passport numbers and travel history exposed.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Latitude Financial confirms 14 million customer records stolen in cyberattack. Driver licenses and passports included.",
+    "label": "real_breach"
+  },
+  {
+    "text": "Best VPN services of 2024 reviewed for security, speed, and privacy features.",
+    "label": "irrelevant"
+  }
+]

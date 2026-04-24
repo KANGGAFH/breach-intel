@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ article.title[:60] }} — BreachIntel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">⬡</span>
+    <div>
+      <div class="brand-name">BREACH<span class="accent">INTEL</span></div>
+      <div class="brand-sub">THREAT INTELLIGENCE</div>
+    </div>
+  </div>
+  <div class="sidebar-section">NAVIGATION</div>
+  <a href="/" class="nav-link"><span class="nav-icon">◈</span> Dashboard</a>
+  <a href="/?label=real_breach" class="nav-link"><span class="nav-icon crit">◈</span> Confirmed Breaches</a>
+  <a href="/?label=suspicious" class="nav-link"><span class="nav-icon warn">◈</span> Suspicious Activity</a>
+  <div class="sidebar-footer">
+    <div class="status-dot"></div>
+    <span>MONITORING ACTIVE</span>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="back-link">← BACK TO FEED</a>
+      <h1 class="page-title">ARTICLE DETAIL</h1>
+    </div>
+  </header>
+
+  <div class="detail-grid">
+
+    <!-- Main content -->
+    <div class="detail-main">
+      <div class="detail-card">
+        <div class="detail-meta-row">
+          {% if article.label == 'real_breach' %}
+            <span class="label-badge badge-breach">◈ CONFIRMED BREACH</span>
+          {% elif article.label == 'suspicious' %}
+            <span class="label-badge badge-suspicious">◈ SUSPICIOUS</span>
+          {% else %}
+            <span class="label-badge badge-irrelevant">◈ IRRELEVANT</span>
+          {% endif %}
+
+          <span class="source-tag">{{ article.source_name }}</span>
+
+          {% if article.alert_sent %}
+            <span class="alert-tag">⚡ ALERT SENT</span>
+          {% endif %}
+        </div>
+
+        <h2 class="detail-title">{{ article.title }}</h2>
+
+        <div class="detail-url">
+          <a href="{{ article.url }}" target="_blank" rel="noopener">{{ article.url[:80] }}{% if article.url|length > 80 %}…{% endif %} ↗</a>
+        </div>
+
+        <div class="detail-section-label">PROCESSED TEXT</div>
+        <div class="detail-text">{{ article.clean_text or "No text extracted." }}</div>
+
+        {% if article.contains_email_pattern or article.contains_db_pattern %}
+        <div class="detail-section-label">DETECTED PATTERNS</div>
+        <div class="patterns-row">
+          {% if article.contains_email_pattern %}
+            <div class="pattern-box">
+              <span class="pattern-icon">✉</span>
+              <div>
+                <div class="pattern-name">EMAIL PATTERN</div>
+                <div class="pattern-desc">Email addresses detected in content</div>
+              </div>
+            </div>
+          {% endif %}
+          {% if article.contains_db_pattern %}
+            <div class="pattern-box">
+              <span class="pattern-icon">⊞</span>
+              <div>
+                <div class="pattern-name">DATABASE PATTERN</div>
+                <div class="pattern-desc">Database terminology detected</div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar scores -->
+    <div class="detail-sidebar">
+
+      <!-- Risk Score Card -->
+      <div class="score-card">
+        <div class="score-title">RISK ASSESSMENT</div>
+        <div class="score-circle-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-fill {% if (article.risk_score or 0) >= 0.8 %}ring-crit{% elif (article.risk_score or 0) >= 0.6 %}ring-high{% elif (article.risk_score or 0) >= 0.35 %}ring-med{% else %}ring-low{% endif %}"
+              cx="60" cy="60" r="50"
+              stroke-dasharray="{{ (article.risk_score or 0) * 314 }} 314"
+              stroke-dashoffset="78.5"
+            />
+          </svg>
+          <div class="score-center">
+            <div class="score-num">{{ "%.0f"|format((article.risk_score or 0) * 100) }}</div>
+            <div class="score-pct">%</div>
+          </div>
+        </div>
+        <div class="risk-level-badge {% if (article.risk_score or 0) >= 0.8 %}rl-crit{% elif (article.risk_score or 0) >= 0.6 %}rl-high{% elif (article.risk_score or 0) >= 0.35 %}rl-med{% else %}rl-low{% endif %}">
+          {% if (article.risk_score or 0) >= 0.8 %}🚨 CRITICAL
+          {% elif (article.risk_score or 0) >= 0.6 %}🔴 HIGH
+          {% elif (article.risk_score or 0) >= 0.35 %}🟡 MEDIUM
+          {% else %}🟢 LOW{% endif %}
+        </div>
+      </div>
+
+      <!-- Signal Breakdown -->
+      <div class="breakdown-card">
+        <div class="score-title">SIGNAL BREAKDOWN</div>
+
+        <div class="breakdown-row">
+          <span class="br-label">AI CONFIDENCE</span>
+          <div class="br-bar-wrap">
+            <div class="br-bar" style="width: {{ (article.ai_confidence or 0) * 100 }}%"></div>
+          </div>
+          <span class="br-val">{{ "%.0f"|format((article.ai_confidence or 0) * 100) }}%</span>
+        </div>
+
+        <div class="breakdown-row">
+          <span class="br-label">KEYWORD SCORE</span>
+          <div class="br-bar-wrap">
+            <div class="br-bar" style="width: {{ (article.keyword_score or 0) * 100 }}%"></div>
+          </div>
+          <span class="br-val">{{ "%.0f"|format((article.keyword_score or 0) * 100) }}%</span>
+        </div>
+
+        <div class="breakdown-row">
+          <span class="br-label">SOURCE TRUST</span>
+          <div class="br-bar-wrap">
+            <div class="br-bar" style="width: {{ (article.source_reliability or 0) * 100 }}%"></div>
+          </div>
+          <span class="br-val">{{ "%.0f"|format((article.source_reliability or 0) * 100) }}%</span>
+        </div>
+      </div>
+
+      <!-- Metadata -->
+      <div class="meta-card">
+        <div class="score-title">METADATA</div>
+        <div class="meta-row"><span>ARTICLE ID</span><span>#{{ article.id }}</span></div>
+        <div class="meta-row"><span>COLLECTED</span><span>{{ article.collected_at.strftime('%Y-%m-%d %H:%M') if article.collected_at else '—' }}</span></div>
+        <div class="meta-row"><span>PUBLISHED</span><span>{{ article.published_at.strftime('%Y-%m-%d %H:%M') if article.published_at else '—' }}</span></div>
+        <div class="meta-row"><span>SOURCE</span><span>{{ article.source_name }}</span></div>
+        <div class="meta-row"><span>GUID</span><span class="mono-sm">{{ article.guid[:16] }}…</span></div>
+        <a href="{{ article.url }}" class="open-btn" target="_blank" rel="noopener">OPEN ORIGINAL ↗</a>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
