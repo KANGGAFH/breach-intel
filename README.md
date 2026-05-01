@@ -16,6 +16,9 @@
 
 ## Overview
 
+<img width="1920" height="1033" alt="Screenshot 2026-05-01 at 20-15-15 BreachIntel — Threat Intelligence Dashboard" src="https://github.com/user-attachments/assets/d51a0ca0-33ff-4709-92f8-f51e579cc41b" />
+
+
 BreachIntel is a **mini data engineering + AI + cybersecurity project** designed to demonstrate a production-quality pipeline for automated threat intelligence collection.
 
 It automatically:
